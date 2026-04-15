@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate.dialect: org.hibernate.dialect.H2Dialect
+  redis:
+    host: localhost
+    port: 6370   # embedded Redis port used in tests
+
+nonce:
+  ttl-seconds: 10
+
+rate:
+  limit:
+    max-requests: 5
+    window-seconds: 10
+
+logging:
+  level:
+    com.example.nonceapi: DEBUG
