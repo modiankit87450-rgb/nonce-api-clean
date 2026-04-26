@@ -16,12 +16,20 @@ spring:
       ddl-auto: update
     show-sql: false
     open-in-view: false
-    properties:
-      hibernate.dialect: org.hibernate.dialect.MySQL8Dialect
 
-  redis:
-    host: localhost
-    port: 6379
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  security:
+    user:
+      name: ${API_USER:admin}
+      password: ${API_PASS:admin123}
+
+  jackson:
+    mapper:
+      accept-case-insensitive-properties: true
 
 nonce:
   ttl-seconds: 300
@@ -30,6 +38,21 @@ rate:
   limit:
     max-requests: 10
     window-seconds: 60
+
+jwt:
+  secret: mySuperSecretKey12345678901234567890AbCdEfGhIjKl
+  expiration-ms: 900000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  server:
+    port: 8081
 
 logging:
   level:

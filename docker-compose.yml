@@ -1,23 +1,14 @@
-version: "3.9"
-
 services:
 
-  # ── Application ────────────────────────────────────────────────────────────
   nonce-api:
     build: .
     container_name: nonce-api
     ports:
       - "8080:8080"
-    environment:
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: noncedb
-      DB_USER: postgres
-      DB_PASS: postgres
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
+    env_file:
+      - .env
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -25,33 +16,30 @@ services:
       - nonce-net
     restart: unless-stopped
 
-  # ── PostgreSQL ─────────────────────────────────────────────────────────────
-  postgres:
-    image: postgres:15-alpine
-    container_name: nonce-postgres
+  #MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: nonce-mysql
     environment:
-      POSTGRES_DB: noncedb
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:-root}
+      MYSQL_DATABASE: ${DB_NAME:-noncedb}
     ports:
-      - "5432:5432"
+      - "3306:3306"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
       - nonce-net
 
-  # ── Redis ──────────────────────────────────────────────────────────────────
   redis:
     image: redis:7-alpine
     container_name: nonce-redis
     ports:
       - "6379:6379"
-    command: redis-server --save 60 1 --loglevel warning
     volumes:
       - redis-data:/data
     healthcheck:
@@ -63,7 +51,7 @@ services:
       - nonce-net
 
 volumes:
-  postgres-data:
+  mysql-data:
   redis-data:
 
 networks:
